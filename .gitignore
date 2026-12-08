@@ -1,0 +1,11 @@
+node_modules
+dist
+src-tauri/target
+.superpowers
+.claude
+.DS_Store
+.env.local
+.secrets
+
+# release-gates local marker state
+.release-gates/

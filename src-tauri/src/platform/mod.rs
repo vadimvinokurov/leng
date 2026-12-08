@@ -1,0 +1,10 @@
+pub mod app_state;
+pub mod capture;
+pub mod clipboard_guard;
+pub mod commands;
+pub mod hotkey;
+pub mod hud;
+pub mod permissions;
+pub mod settings_commands;
+pub mod tray;
+pub mod updater;

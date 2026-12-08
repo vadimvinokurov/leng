@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "leng",
+  "version": "1.1.0",
+  "identifier": "com.vadimvinokurov.leng",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "leng",
+        "width": 800,
+        "height": 600,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "signingIdentity": "F76F854E0B2C524B3C52AE1D3F321612542108E8"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE0NTkzRTM0NkMzQjYxRDAKUldUUVlUdHNORDVaRkM2NTJnd2FwMEt1YVU1SWd5L0YvVEhBaFJqRTF1K2lZQzY0dHRwYVYxNDkK",
+      "endpoints": [
+        "https://github.com/vadimvinokurov/leng/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
