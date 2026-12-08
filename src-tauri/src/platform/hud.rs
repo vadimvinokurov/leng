@@ -2,7 +2,7 @@ use std::ptr::NonNull;
 
 use block2::RcBlock;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl};
-use tauri_nspanel::{CollectionBehavior, ManagerExt, PanelBuilder, PanelLevel, tauri_panel};
+use tauri_nspanel::{CollectionBehavior, ManagerExt, PanelBuilder, PanelLevel, StyleMask, tauri_panel};
 // NOTE: the tauri_panel! macro imports NSEvent/NSPoint/NSRect/NSSize into
 // this module itself; objc2-app-kit is qualified with an alias to avoid clashing.
 use tauri_nspanel::objc2_app_kit as appkit;
@@ -50,9 +50,15 @@ impl ResultPayload {
     }
 }
 
-/// Configuration copied from examples/fullscreen + examples/collection_behavior.rs
-/// of the tauri-nspanel repo: the panel floats over fullscreen Spaces and does
-/// not take part in the window cycle.
+/// Panel overlay configuration from the canonical recipe for panels that
+/// must show over other apps' fullscreen Spaces (tauri#5566, EcoPaste#728):
+/// level Status (25, MainMenu+1) — Floating is unstable over fullscreen
+/// Spaces on recent macOS; nonactivating style mask — tauri-nspanel 2.1.1
+/// syncs it with WindowServer via _setPreventsActivation (tauri-nspanel#139),
+/// otherwise showing the panel or clicking it activates leng and macOS
+/// switches the Space to the desktop; canJoinAllSpaces + stationary +
+/// fullScreenAuxiliary — the panel joins every Space, including fullscreen
+/// ones, and stays put; ignoresCycle keeps it out of the window cycle.
 pub fn setup_hud_panel(app: &AppHandle) -> tauri::Result<()> {
     let (x, y) = top_center_position(app)?;
     // The window is made untitled and transparent BEFORE the webview is
@@ -68,10 +74,12 @@ pub fn setup_hud_panel(app: &AppHandle) -> tauri::Result<()> {
         .position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y)))
         .with_window(|builder| builder.decorations(false).transparent(true).visible(false))
         .becomes_key_only_if_needed(true)
-        .level(PanelLevel::Floating)
+        .add_style_mask(StyleMask::empty().nonactivating_panel())
+        .level(PanelLevel::Status)
         .collection_behavior(
             CollectionBehavior::new()
                 .can_join_all_spaces()
+                .stationary()
                 .full_screen_auxiliary()
                 .ignores_cycle(),
         )
